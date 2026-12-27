@@ -570,7 +570,8 @@ void OnePingOnlyProcessor::setFreq(int index, float freq)
     if (freq < 0.001f)
         freq = 0.001f;
 
-    gamma[index] = -std::cos((2.0f * 3.1415926535f * 2000.0f * freq) / currentSampleRate);
+    // At high sample rates the cosine of the lowest frequencies rounds to 1, which makes the filter unstable
+    gamma[index] = -std::min(std::cos((2.0f * 3.1415926535f * 2000.0f * freq) / currentSampleRate), 0.99999994f);
     alpha[index] = gamma[index] * (1.0f + beta[index]);
 }
 
@@ -631,7 +632,11 @@ bool OnePingOnlyProcessor::hasEditor() const
 
 juce::AudioProcessorEditor* OnePingOnlyProcessor::createEditor()
 {
+#if SMARTELECTRONIX_HEADLESS
+    return nullptr;
+#else
     return new juce::GenericAudioProcessorEditor(*this);
+#endif
 }
 
 void OnePingOnlyProcessor::getStateInformation(juce::MemoryBlock& destData)
@@ -646,6 +651,11 @@ void OnePingOnlyProcessor::setStateInformation(const void* data, int sizeInBytes
     std::unique_ptr<juce::XmlElement> xmlState(getXmlFromBinary(data, sizeInBytes));
     if (xmlState != nullptr && xmlState->hasTagName(apvts.state.getType()))
     {
+        // Not a number would get into the filters and silence the plugin for good
+        for (auto* param : xmlState->getChildIterator())
+            if (!std::isfinite(param->getDoubleAttribute("value")))
+                return;
+
         apvts.replaceState(juce::ValueTree::fromXml(*xmlState));
 
         // Update all DSP state from restored parameters

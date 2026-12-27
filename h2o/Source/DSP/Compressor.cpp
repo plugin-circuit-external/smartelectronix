@@ -1,5 +1,6 @@
 #include "Compressor.h"
 #include <cmath>
+#include <cstddef>
 
 inline bool IS_DENORMAL(const float flt)
 {
@@ -507,6 +508,9 @@ void CCompressor::setPreamp(float p)
 
 void CCompressor::setAmount(float value)
 {
+    if (value == a)
+        return; // the table takes long, and this is called for every block
+
     this->a = value;
     amount = value * 0.995f;
     CalcLUT();
@@ -514,6 +518,10 @@ void CCompressor::setAmount(float value)
 
 void CCompressor::setPostamp(float p)
 {
+    if (p == postampValue)
+        return;
+
+    postampValue = p;
     float k = -0.95f;
     postamp = p * (1.f + k) / (1.f + k * p);
     CalcLUT();

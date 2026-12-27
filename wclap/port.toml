@@ -1,0 +1,86 @@
+version = "1.0.0"
+title = "Smartelectronix plugins"
+description = "11 effects and instruments by Bram de Jong"
+authors = ["Bram de Jong"]
+license = "GPL-3.0-only"
+homepage = "https://github.com/bdejong/smartelectronix"
+
+[bundle.anechoicroomsimulator]
+title = "Anechoic Room Simulator"
+description = "April Fools' joke: a room without any echo, so the sound stays as it is"
+homepage = "https://github.com/bdejong/smartelectronix/tree/master/anechoicroomsimulator"
+
+[bundle.bitmurderer]
+title = "Bitmurderer"
+description = "Switches for each bit of the sound, combined by AND and XOR"
+homepage = "https://github.com/bdejong/smartelectronix/tree/master/bitmurderer"
+
+[bundle.bouncy]
+title = "Bouncy"
+description = "Delay whose echoes follow like a bouncing ball"
+homepage = "https://github.com/bdejong/smartelectronix/tree/master/bouncy"
+
+[bundle.crazyivan]
+title = "Crazy Ivan"
+description = "Insane feedback with distortion, silent until you turn something up or randomise"
+homepage = "https://github.com/bdejong/smartelectronix/tree/master/crazyivan"
+check_state = "wclap/crazyivan-check.bin"
+
+[bundle.cyanide2]
+title = "Cyanide2"
+description = "Waveshaper whose curve you draw, with filters and oversampling"
+homepage = "https://github.com/bdejong/smartelectronix/tree/master/cyanide2"
+
+[bundle.h2o]
+title = "H2O"
+description = "Heavily pumping compressor with saturation"
+homepage = "https://github.com/bdejong/smartelectronix/tree/master/h2o"
+
+[bundle.madshifta]
+title = "MadShifta"
+description = "Pitch shifter with delay and filter, tuned by MIDI notes"
+authors = ["Bram de Jong", "Tobybear", "Sophia Poirier"]
+homepage = "https://github.com/bdejong/smartelectronix/tree/master/madshifta"
+
+[bundle.onepingonly]
+title = "One Ping Only"
+description = "Synthesizer with a tuned ping on each key"
+homepage = "https://github.com/bdejong/smartelectronix/tree/master/onepingonly"
+
+[bundle.smexoscope]
+title = "Smexoscope"
+description = "Oscilloscope with several kinds of trigger"
+homepage = "https://github.com/bdejong/smartelectronix/tree/master/smexoscope"
+
+[bundle.supaphaser]
+title = "SupaPhaser"
+description = "Deep phaser with envelope follower, distortion and up to 23 stages"
+homepage = "https://github.com/bdejong/smartelectronix/tree/master/supaphaser"
+
+[bundle.supatrigga]
+title = "SupaTrigga"
+description = "Rearranges, reverses, slows and repeats slices of each bar"
+homepage = "https://github.com/bdejong/smartelectronix/tree/master/supatrigga"
+
+[upstream]
+repository = "https://github.com/bdejong/smartelectronix"
+commit = "248d2c4044930d732766b522573531edc3656300"
+changes = "Built for WebAssembly, with the editor as a separate web module. SupaTrigga no longer crashes when the tempo rises, MadShifta, One Ping Only and SupaPhaser recover instead of staying silent at extreme settings, MadShifta ends its notes on a stop, Bouncy allocates no memory while playing, H2O needs far less processing, and damaged states are refused."
+
+[[component]]
+name = "Liberation Sans"
+kind = "font"
+license = "OFL-1.1"
+url = "https://github.com/liberationfonts/liberation-fonts"
+note = "version 2.1.5, in place of the system's font"
+paths = ["wclap/fonts/LiberationSans-Regular.ttf", "wclap/fonts/LiberationSans-Bold.ttf"]
+notice = ["wclap/fonts/OFL-Liberation.txt"]
+
+[[bundle.supatrigga.component]]
+name = "Inter"
+kind = "font"
+license = "OFL-1.1"
+url = "https://github.com/rsms/inter"
+copyright = ["Copyright (c) 2020 The Inter Project Authors (https://github.com/rsms/inter)"]
+paths = ["supatrigga/Resources/Inter-Bold.otf"]
+notice = ["wclap/fonts/OFL-Inter.txt"]

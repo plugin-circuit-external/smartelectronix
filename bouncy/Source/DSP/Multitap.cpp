@@ -341,7 +341,7 @@ Multitap::Multitap(unsigned long initialSize)
 Multitap::~Multitap()
 {
 	if(buffer)
-		delete buffer;
+		delete[] buffer;
 }
 
 void Multitap::process(float *inputs, float *outputs, unsigned long nSamples, bool replace)

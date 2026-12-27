@@ -19,6 +19,7 @@ public:
 	void setSamplerate(float sr)
 	{
 		this->samplerate = sr;
+		setDelay((unsigned long)(sr*MAX_DELAY)); //here, not in the audio thread
 	}
 
 	virtual ~Bouncy() {}

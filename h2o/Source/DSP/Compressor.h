@@ -34,7 +34,8 @@ private:
     float ga;
     float gr;
     float e, eLP;
-    float a;
+    float a = -1.f;
+    float postampValue = -1.f;
 
     float *LUT, *dLUT;
 

@@ -252,6 +252,11 @@ void SupaTriggaProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::M
     double tempoBPS = tempo / 60.0;
     double numSamplesInBeat = currentSampleRate / tempoBPS;
     double samplesInMeasureDouble = std::ceil(numSamplesInBeat * timeSig.numerator / (timeSig.denominator / 4.0));
+
+    // A measure without a length, or shorter than its slices
+    if (!(samplesInMeasureDouble >= MAXSLIDES && samplesInMeasureDouble < 1.0e9))
+        return;
+
     unsigned long samplesInMeasure = static_cast<unsigned long>(samplesInMeasureDouble);
 
     // Detect transport changes
@@ -284,6 +289,10 @@ void SupaTriggaProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::M
         if (positionInMeasure >= samplesInMeasure)
             positionInMeasure = samplesInMeasure - 1;
     }
+
+    // A faster tempo makes the measure shorter: the position must not get behind the last slice
+    if (positionInMeasure >= samplesInMeasure)
+        positionInMeasure = samplesInMeasure - 1;
 
     // Get parameter values
     float granularityRaw = granularityParam->load();
@@ -511,7 +520,11 @@ bool SupaTriggaProcessor::hasEditor() const { return true; }
 
 juce::AudioProcessorEditor* SupaTriggaProcessor::createEditor()
 {
+#if SMARTELECTRONIX_HEADLESS
+    return nullptr;
+#else
     return new SupaTriggaEditor(*this, apvts);
+#endif
 }
 
 void SupaTriggaProcessor::getStateInformation(juce::MemoryBlock& destData)
@@ -526,6 +539,11 @@ void SupaTriggaProcessor::setStateInformation(const void* data, int sizeInBytes)
     std::unique_ptr<juce::XmlElement> xmlState(getXmlFromBinary(data, sizeInBytes));
     if (xmlState != nullptr && xmlState->hasTagName(apvts.state.getType()))
     {
+        // Not a number would get into the filters and silence the plugin for good
+        for (auto* param : xmlState->getChildIterator())
+            if (!std::isfinite(param->getDoubleAttribute("value")))
+                return;
+
         apvts.replaceState(juce::ValueTree::fromXml(*xmlState));
     }
 }

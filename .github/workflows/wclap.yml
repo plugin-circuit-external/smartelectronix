@@ -1,0 +1,21 @@
+name: WebCLAP
+
+on:
+  push:
+    branches: [wclap]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release the bundles if they pass
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  wclap:
+    uses: plugin-circuit-external/circuit-forge/.github/workflows/port.yml@main
+    with:
+      name: anechoicroomsimulator bitmurderer bouncy crazyivan cyanide2 h2o madshifta onepingonly smexoscope supaphaser supatrigga
+      release: ${{ inputs.release == true }}

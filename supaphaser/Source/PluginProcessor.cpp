@@ -122,16 +122,21 @@ void SupaPhaserProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     Osc1.setrate(static_cast<float>(sampleRate));
     Osc2.setrate(static_cast<float>(sampleRate));
 
-    for (int i = 0; i < MaxnStages; i++)
-        y2[i] = in_12[i] = y1[i] = in_11[i] = 0.f;
-
-    prevOutL = prevOutR = 0.f;
-    ENV1 = ENV2 = 0.f;
+    clearState();
 
     Osc1.reset();
     Osc2.reset();
 
     initNoise(samplesPerBlock);
+}
+
+void SupaPhaserProcessor::clearState()
+{
+    for (int i = 0; i < MaxnStages; i++)
+        y2[i] = in_12[i] = y1[i] = in_11[i] = 0.f;
+
+    prevOutL = prevOutR = 0.f;
+    ENV1 = ENV2 = 0.f;
 }
 
 void SupaPhaserProcessor::releaseResources()
@@ -255,6 +260,10 @@ void SupaPhaserProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::M
 
         aL = -SAVE_kMixture * envscale - freqtmp1 - (float)LFO1 * freqtmp2;
 
+        // Above 0 dB, with Min Env above Max Env, the allpasses would get unstable and stay silent for good
+        if (aL > 0.99f)
+            aL = 0.99f;
+
         inL *= k2 / (1.f + k * env1in);
 
         inputL = inL + prevOutL * feed;
@@ -273,6 +282,9 @@ void SupaPhaserProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::M
             envscale = 1.f;
 
         aR = -SAVE_kMixture * envscale - freqtmp1 - (float)LFO2 * freqtmp2;
+
+        if (aR > 0.99f)
+            aR = 0.99f;
 
         inR *= k2 / (1.f + k * env2in);
 
@@ -300,6 +312,10 @@ void SupaPhaserProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::M
             prevOutR = -prevOutR;
         }
     }
+
+    // Infinity would silence the plugin for good, so start anew
+    if (!(fabsf(prevOutL) < 1.0e20f && fabsf(prevOutR) < 1.0e20f))
+        clearState();
 }
 
 juce::String SupaPhaserProcessor::getDisplayText(const juce::String& paramId) const
@@ -394,7 +410,11 @@ juce::String SupaPhaserProcessor::getDisplayText(const juce::String& paramId) co
 
 juce::AudioProcessorEditor* SupaPhaserProcessor::createEditor()
 {
+#if SMARTELECTRONIX_HEADLESS
+    return nullptr;
+#else
     return new SupaPhaserEditor(*this);
+#endif
 }
 
 void SupaPhaserProcessor::getStateInformation(juce::MemoryBlock& destData)
@@ -408,7 +428,14 @@ void SupaPhaserProcessor::setStateInformation(const void* data, int sizeInBytes)
 {
     std::unique_ptr<juce::XmlElement> xml(getXmlFromBinary(data, sizeInBytes));
     if (xml != nullptr && xml->hasTagName(apvts.state.getType()))
+    {
+        // Not a number would get into the filters and silence the plugin for good
+        for (auto* param : xml->getChildIterator())
+            if (!std::isfinite(param->getDoubleAttribute("value")))
+                return;
+
         apvts.replaceState(juce::ValueTree::fromXml(*xml));
+    }
 }
 
 void SupaPhaserProcessor::setCurrentProgram(int index)

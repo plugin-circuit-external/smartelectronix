@@ -197,6 +197,10 @@ void MadshiftaProcessor::DoProcess(float* i)
 
         last[ch] = DoFilter(a + b, cut, reso, ch) + p4;
 
+        // Feedback and resonance can add up without a limit. Infinity would silence the plugin for good, so start anew
+        if (!(fabsf(last[ch]) < 1.0e20f))
+            clearBuffers();
+
         a = fDryWet * last[ch];
 
         if (a > 1.0f) a = 1.0f; else if (a < -1.0f) a = -1.0f;
@@ -250,7 +254,28 @@ void MadshiftaProcessor::changeProgramName(int, const juce::String&) {}
 
 void MadshiftaProcessor::prepareToPlay(double /*sampleRate*/, int /*samplesPerBlock*/)
 {
-    // Clear buffers on prepare
+    clearBuffers();
+
+    // Notes held until now have no end any more
+    if (notecount > 0)
+        endNotes();
+}
+
+void MadshiftaProcessor::endNotes()
+{
+    notecount = 0;
+    lastMidiNote.store(-1);
+    if (fMMode < 0.5f) // "Back" mode
+    {
+        // Restore old tune
+        recalcTuneFromSemitones(oldtune);
+    }
+    // "Hold" mode keeps the current pitch
+    currentTuneDisplay.store(tuneScaled(fTune));
+}
+
+void MadshiftaProcessor::clearBuffers()
+{
     for (int i = 0; i < kNumChannels; i++)
     {
         for (int j = 0; j < kBufferSize; j++)
@@ -352,21 +377,12 @@ void MadshiftaProcessor::processBlock(juce::AudioBuffer<float>& audioBuffer, juc
         {
             notecount--;
             if (notecount <= 0)
-            {
-                notecount = 0;
-                lastMidiNote.store(-1);
-                if (fMMode < 0.5f) // "Back" mode
-                {
-                    // Restore old tune
-                    recalcTuneFromSemitones(oldtune);
-                    currentTuneDisplay.store(tuneScaled(fTune));
-                }
-                else
-                {
-                    // "Hold" mode — keep current pitch
-                    currentTuneDisplay.store(tuneScaled(fTune));
-                }
-            }
+                endNotes();
+        }
+        else if (msg.isAllNotesOff() || msg.isAllSoundOff())
+        {
+            if (notecount > 0)
+                endNotes();
         }
         else if (msg.isController())
         {
@@ -409,7 +425,11 @@ bool MadshiftaProcessor::hasEditor() const { return true; }
 
 juce::AudioProcessorEditor* MadshiftaProcessor::createEditor()
 {
+#if SMARTELECTRONIX_HEADLESS
+    return nullptr;
+#else
     return new MadshiftaEditor(*this);
+#endif
 }
 
 void MadshiftaProcessor::getStateInformation(juce::MemoryBlock& destData)
@@ -423,7 +443,14 @@ void MadshiftaProcessor::setStateInformation(const void* data, int sizeInBytes)
 {
     std::unique_ptr<juce::XmlElement> xmlState(getXmlFromBinary(data, sizeInBytes));
     if (xmlState != nullptr && xmlState->hasTagName(apvts.state.getType()))
+    {
+        // Not a number would get into the filters and silence the plugin for good
+        for (auto* param : xmlState->getChildIterator())
+            if (!std::isfinite(param->getDoubleAttribute("value")))
+                return;
+
         apvts.replaceState(juce::ValueTree::fromXml(*xmlState));
+    }
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

@@ -152,6 +152,9 @@ private:
     float DoFilter(float i, float cutoff, float res, unsigned char ch);
     void DoProcess(float* i);
 
+    void clearBuffers();
+    void endNotes();
+
     // Helper to recalculate pitch shift
     void recalcTune();
     // Helper to recalculate delay

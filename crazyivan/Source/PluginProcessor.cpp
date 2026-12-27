@@ -429,7 +429,11 @@ bool CrazyIvanProcessor::hasEditor() const { return false; }
 
 juce::AudioProcessorEditor* CrazyIvanProcessor::createEditor()
 {
+#if SMARTELECTRONIX_HEADLESS
+    return nullptr;
+#else
     return new juce::GenericAudioProcessorEditor(*this);
+#endif
 }
 
 void CrazyIvanProcessor::getStateInformation(juce::MemoryBlock& destData)
@@ -444,6 +448,11 @@ void CrazyIvanProcessor::setStateInformation(const void* data, int sizeInBytes)
     std::unique_ptr<juce::XmlElement> xmlState(getXmlFromBinary(data, sizeInBytes));
     if (xmlState != nullptr && xmlState->hasTagName(apvts.state.getType()))
     {
+        // Not a number would get into the filters and silence the plugin for good
+        for (auto* param : xmlState->getChildIterator())
+            if (!std::isfinite(param->getDoubleAttribute("value")))
+                return;
+
         apvts.replaceState(juce::ValueTree::fromXml(*xmlState));
     }
 }

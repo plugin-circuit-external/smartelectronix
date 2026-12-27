@@ -3,7 +3,6 @@
 #include "PluginProcessor.h"
 #include "UI/FilmStripKnob.h"
 #include "UI/SplashOverlay.h"
-#include "BinaryData.h"
 
 class BitmurdererEditor : public juce::AudioProcessorEditor
 {

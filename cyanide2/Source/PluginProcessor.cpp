@@ -462,13 +462,19 @@ void Cyanide2Processor::setStateInformation(const void* data, int sizeInBytes)
     memcpy(&xmlSize, d + pos, sizeof(int32_t));
     pos += sizeof(int32_t);
 
-    if (pos + xmlSize > sizeInBytes) return;
+    if (xmlSize < 0 || xmlSize > sizeInBytes - pos) return;
     auto xmlStr = juce::String::fromUTF8(d + pos, xmlSize);
     pos += xmlSize;
 
     auto xml = juce::XmlDocument::parse(xmlStr);
-    if (xml)
-        apvts.replaceState(juce::ValueTree::fromXml(*xml));
+    if (xml == nullptr || !xml->hasTagName(apvts.state.getType())) return;
+
+    // Not a number would get into the filters and silence the plugin for good
+    for (auto* param : xml->getChildIterator())
+        if (!std::isfinite(param->getDoubleAttribute("value")))
+            return;
+
+    apvts.replaceState(juce::ValueTree::fromXml(*xml));
 
     // Read shaper points
     if (pos + (int)sizeof(int32_t) > sizeInBytes) return;
@@ -486,7 +492,13 @@ void Cyanide2Processor::setStateInformation(const void* data, int sizeInBytes)
             pos += sizeof(float);
             memcpy(&pts[i].y, d + pos, sizeof(float));
             pos += sizeof(float);
+
+            // As the editor makes them: inside the field, from the left to the right
+            const auto left = i > 0 ? pts[i - 1].x : 0.0f;
+            if (!(pts[i].x >= left - 0.001f && pts[i].x <= 1.001f && pts[i].y >= 0.0f && pts[i].y <= 1.0f)) return;
         }
+        if (nPoints > 1 && pts[nPoints - 1].x < 1.0f) return;
+
         shaper.SetData(pts.data(), (long)nPoints);
         shaper.updatedata();
     }
@@ -508,7 +520,11 @@ juce::String Cyanide2Processor::getDisplayText(const juce::String& paramId) cons
 
 juce::AudioProcessorEditor* Cyanide2Processor::createEditor()
 {
+#if SMARTELECTRONIX_HEADLESS
+    return nullptr;
+#else
     return new Cyanide2Editor(*this);
+#endif
 }
 
 //==============================================================================

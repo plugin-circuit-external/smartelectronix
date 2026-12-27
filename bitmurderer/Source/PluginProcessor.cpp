@@ -97,7 +97,11 @@ void BitmurdererProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::
 
 juce::AudioProcessorEditor* BitmurdererProcessor::createEditor()
 {
+#if SMARTELECTRONIX_HEADLESS
+    return nullptr;
+#else
     return new BitmurdererEditor(*this);
+#endif
 }
 
 void BitmurdererProcessor::getStateInformation(juce::MemoryBlock& destData)
@@ -111,7 +115,14 @@ void BitmurdererProcessor::setStateInformation(const void* data, int sizeInBytes
 {
     std::unique_ptr<juce::XmlElement> xml(getXmlFromBinary(data, sizeInBytes));
     if (xml != nullptr && xml->hasTagName(apvts.state.getType()))
+    {
+        // Not a number would get into the filters and silence the plugin for good
+        for (auto* param : xml->getChildIterator())
+            if (!std::isfinite(param->getDoubleAttribute("value")))
+                return;
+
         apvts.replaceState(juce::ValueTree::fromXml(*xml));
+    }
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

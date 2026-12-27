@@ -31,11 +31,11 @@ CWavetableFPOsc::CWavetableFPOsc()
 CWavetableFPOsc::~CWavetableFPOsc()
 {
 	if(fractable)
-		delete fractable;
+		delete[] fractable;
 	if(buffer)
-		delete buffer;
+		delete[] buffer;
 	if(dbuffer)
-		delete dbuffer;
+		delete[] dbuffer;
 }
 
 void CWavetableFPOsc::reset()

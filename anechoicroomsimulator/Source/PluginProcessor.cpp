@@ -183,7 +183,11 @@ bool AnechoicRoomSimProcessor::hasEditor() const
 
 juce::AudioProcessorEditor* AnechoicRoomSimProcessor::createEditor()
 {
+#if SMARTELECTRONIX_HEADLESS
+    return nullptr;
+#else
     return new AnechoicRoomSimEditor(*this);
+#endif
 }
 
 void AnechoicRoomSimProcessor::getStateInformation(juce::MemoryBlock& destData)
@@ -198,6 +202,11 @@ void AnechoicRoomSimProcessor::setStateInformation(const void* data, int sizeInB
     std::unique_ptr<juce::XmlElement> xmlState(getXmlFromBinary(data, sizeInBytes));
     if (xmlState != nullptr && xmlState->hasTagName(apvts.state.getType()))
     {
+        // Not a number would get into the filters and silence the plugin for good
+        for (auto* param : xmlState->getChildIterator())
+            if (!std::isfinite(param->getDoubleAttribute("value")))
+                return;
+
         apvts.replaceState(juce::ValueTree::fromXml(*xmlState));
     }
 }

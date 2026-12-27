@@ -35,8 +35,12 @@ SmexoscopeProcessor::SmexoscopeProcessor()
 
     resetState();
 
+#if SMARTELECTRONIX_HEADLESS
+    useDarkSkin = true; // no desktop to ask
+#else
     // Default to OS dark mode setting
     useDarkSkin = juce::Desktop::getInstance().isDarkModeActive();
+#endif
 }
 
 SmexoscopeProcessor::~SmexoscopeProcessor()
@@ -433,6 +437,11 @@ void SmexoscopeProcessor::setStateInformation(const void* data, int sizeInBytes)
     std::unique_ptr<juce::XmlElement> xml(getXmlFromBinary(data, sizeInBytes));
     if (xml && xml->hasTagName(apvts.state.getType()))
     {
+        // Not a number would get into the filters and silence the plugin for good
+        for (auto* param : xml->getChildIterator())
+            if (!std::isfinite(param->getDoubleAttribute("value")))
+                return;
+
         auto state = juce::ValueTree::fromXml(*xml);
         useDarkSkin = static_cast<bool>(state.getProperty("darkSkin", useDarkSkin));
         apvts.replaceState(state);
@@ -441,7 +450,11 @@ void SmexoscopeProcessor::setStateInformation(const void* data, int sizeInBytes)
 
 juce::AudioProcessorEditor* SmexoscopeProcessor::createEditor()
 {
+#if SMARTELECTRONIX_HEADLESS
+    return nullptr;
+#else
     return new SmexoscopeEditor(*this);
+#endif
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

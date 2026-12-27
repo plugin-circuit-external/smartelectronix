@@ -127,6 +127,7 @@ private:
     std::atomic<float>* invertParam   = nullptr;
 
     void initNoise(int bufSize);
+    void clearState();
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(SupaPhaserProcessor)
 };
