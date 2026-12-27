@@ -19,11 +19,13 @@ homepage = "https://github.com/bdejong/smartelectronix/tree/master/bitmurderer"
 title = "Bouncy"
 description = "Delay whose echoes follow like a bouncing ball"
 homepage = "https://github.com/bdejong/smartelectronix/tree/master/bouncy"
+component = [] # the kit's interface: no font of ours
 
 [bundle.crazyivan]
 title = "Crazy Ivan"
 description = "Insane feedback with distortion, silent until you turn something up or randomise"
 homepage = "https://github.com/bdejong/smartelectronix/tree/master/crazyivan"
+component = [] # the kit's interface: no font of ours
 check_state = "wclap/crazyivan-check.bin"
 
 [bundle.cyanide2]
@@ -46,6 +48,7 @@ homepage = "https://github.com/bdejong/smartelectronix/tree/master/madshifta"
 title = "One Ping Only"
 description = "Synthesizer with a tuned ping on each key"
 homepage = "https://github.com/bdejong/smartelectronix/tree/master/onepingonly"
+component = [] # the kit's interface: no font of ours
 
 [bundle.smexoscope]
 title = "Smexoscope"
