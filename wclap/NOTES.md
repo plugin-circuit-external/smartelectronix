@@ -20,6 +20,7 @@ VST3 version.
 ## What was changed
 
 - `createEditor()` returns nothing in `module.wasm` (`SMARTELECTRONIX_HEADLESS`).
+- A guard before and after each plugin: samples that aren't finite numbers become 0, the others stay within ±100 (+40 dBFS).
 - A state with a value that isn't a number is refused. It silenced most of the plugins until they were started again. Cyanide2 crashed
   with a damaged one: the length of its text and the points of its curve are checked now.
 - SupaTrigga: a rising tempo while playing put the position behind the end of the measure, which could crash. So could a measure

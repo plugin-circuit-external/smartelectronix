@@ -112,6 +112,40 @@ struct Page final : wclap_juce::PageExtension
 std::unique_ptr<wclap_juce::PageExtension> wclap_juce::createPageExtension() { return std::make_unique<Page>(); }
 #endif
 
+namespace
+{
+/** The original's processor between two guards: one bad sample must not come out as a burst, or stay in a filter. On both sides, what isn't
+    a finite number becomes 0 and the rest stays within 100 (+40 dBFS), below that nothing changes. plugin.cpp creates this one, see
+    CMakeLists.txt. */
+struct GuardedPlugin final : SMARTELECTRONIX_PROCESSOR
+{
+    using Base = SMARTELECTRONIX_PROCESSOR;
+    using Base::processBlock;
+
+    void processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) override
+    {
+        guard (buffer, getTotalNumInputChannels());
+        Base::processBlock (buffer, midi);
+        guard (buffer, getTotalNumOutputChannels());
+    }
+
+private:
+    static void guard (juce::AudioBuffer<float>& buffer, int numChannels)
+    {
+        for (int channel = 0; channel < numChannels; ++channel)
+        {
+            auto* samples = buffer.getWritePointer (channel);
+
+            for (int i = 0; i < buffer.getNumSamples(); ++i)
+                if (! (std::abs (samples[i]) <= 100.0f))
+                    samples[i] = std::isfinite (samples[i]) ? std::copysign (100.0f, samples[i]) : 0.0f;
+        }
+    }
+};
+} // namespace
+
+juce::AudioProcessor* createGuardedPlugin() { return new GuardedPlugin(); }
+
 const wclap_juce::PluginInfo& wclap_juce::getPluginInfo()
 {
     static const char* const features[] = { SMARTELECTRONIX_FEATURES, CLAP_PLUGIN_FEATURE_STEREO, nullptr };
