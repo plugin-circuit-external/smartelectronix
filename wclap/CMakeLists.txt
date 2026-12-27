@@ -10,16 +10,16 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CIRCUIT_FORGE "${CMAKE_CURRENT_LIST_DIR}/../../circuit-forge" CACHE PATH "circuit-forge checkout")
 set(CIRCUIT_FORGE_BUNDLE "smexoscope" CACHE STRING "one of the names below")
 
-# bundle, also the folder of the original | width | height of the editor | CLAP features
+# bundle, also the folder of the original | width | height of the editor, 0 for the kit's page in place of JUCE's generic one | CLAP features
 set(PLUGINS
     "anechoicroomsimulator|302|192|utility"
     "bitmurderer|428|220|bitcrusher,distortion"
-    "bouncy|428|220|delay"
-    "crazyivan|428|400|distortion,delay"
+    "bouncy|0|0|delay"
+    "crazyivan|0|0|distortion,delay"
     "cyanide2|380|350|distortion"
     "h2o|287|166|compressor"
     "madshifta|432|360|pitch-shifter,delay"
-    "onepingonly|428|400|instrument,synthesizer"
+    "onepingonly|0|0|instrument,synthesizer"
     "smexoscope|825|300|analyzer,utility"
     "supaphaser|600|212|phaser"
     "supatrigga|640|400|glitch"
@@ -35,6 +35,10 @@ foreach(plugin IN LISTS PLUGINS)
 endforeach()
 if(NOT FEATURES)
     message(FATAL_ERROR "wclap/CMakeLists.txt has no ${CIRCUIT_FORGE_BUNDLE}")
+endif()
+
+if(EMSCRIPTEN AND WIDTH EQUAL 0)
+    return()
 endif()
 
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS port.toml)
@@ -113,6 +117,9 @@ else()
         target_compile_definitions(plugin_module PRIVATE JUCE_WEBCLAP_PROGRAMS=1)
     endif()
     set_source_files_properties("${CIRCUIT_FORGE}/modules/wclap_juce/plugin.cpp" PROPERTIES COMPILE_DEFINITIONS createPluginFilter=createGuardedPlugin)
+    if(WIDTH EQUAL 0)
+        circuit_forge_page(plugin_module BUNDLE "${BUNDLE}")
+    endif()
     circuit_forge_module(plugin_module BUNDLE "${BUNDLE}")
     add_custom_command(TARGET plugin_module POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_LIST_DIR}/../LICENSE" "${BUNDLE}/LICENSE" VERBATIM)

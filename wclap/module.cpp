@@ -1,6 +1,6 @@
 /*
     One of the Smartelectronix plugins as module.wasm: the original's processor, wrapped by the kit's plugin.cpp.
-    SMARTELECTRONIX_HEADLESS leaves out the editor, which is ui.wasm (editor.cpp).
+    SMARTELECTRONIX_HEADLESS leaves out the editor, which is ui.wasm (editor.cpp) or the kit's page.
 */
 
 #include "PluginProcessor.h"
@@ -115,7 +115,7 @@ std::unique_ptr<wclap_juce::PageExtension> wclap_juce::createPageExtension() { r
 namespace
 {
 /** The original's processor between two guards: one bad sample must not come out as a burst, or stay in a filter. On both sides, what isn't
-    a finite number becomes 0 and the rest stays within 100 (+40 dBFS), below that nothing changes. plugin.cpp creates this one, see
+    a finite number becomes 0 and the rest stays below 100 (+40 dBFS), below that nothing changes. plugin.cpp creates this one, see
     CMakeLists.txt. */
 struct GuardedPlugin final : SMARTELECTRONIX_PROCESSOR
 {
@@ -142,11 +142,11 @@ private:
 
             for (int i = 0; i < buffer.getNumSamples(); ++i)
             {
-                if (std::abs (samples[i]) <= 100.0f)
+                if (std::abs (samples[i]) < 100.0f)
                     continue;
 
                 notFinite |= ! std::isfinite (samples[i]);
-                samples[i] = std::isfinite (samples[i]) ? std::copysign (100.0f, samples[i]) : 0.0f;
+                samples[i] = std::isfinite (samples[i]) ? std::copysign (std::nextafter (100.0f, 0.0f), samples[i]) : 0.0f;
             }
         }
 
@@ -170,7 +170,7 @@ const wclap_juce::PluginInfo& wclap_juce::getPluginInfo()
         JucePlugin_VersionString,
         SMARTELECTRONIX_DESCRIPTION,
         features,
-        "/ui/index.html",
+        SMARTELECTRONIX_WIDTH > 0 ? "/ui/index.html" : nullptr, // nullptr: the kit's page
         SMARTELECTRONIX_WIDTH,
         SMARTELECTRONIX_HEIGHT
     };

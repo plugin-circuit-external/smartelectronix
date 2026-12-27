@@ -8,8 +8,8 @@ plugin is a bundle of its own. `CMakeLists.txt` reads the lists of sources and p
 
 ## The editors
 
-The originals' own. Bouncy, Crazy Ivan and One Ping Only have JUCE's generic editor, as in the original; its window has a corner to
-resize it with. Liberation Sans replaces the system's font, a wider one doesn't
+The originals' own. Bouncy, Crazy Ivan and One Ping Only have JUCE's generic editor in the original, here they have `circuit-forge`'s own
+(`docs/page.md` there): the same parameters, with a live view of the sound. Liberation Sans replaces the system's font, a wider one doesn't
 fit into MadShifta's faders. What the editors need beside parameters is in `frames.h`: the wave of Smexoscope,
 the note that MadShifta plays, and the curve that is drawn in Cyanide2. Smexoscope starts with its dark skin, a page can't ask for the
 system's; a double click beside the controls changes it, as in the original.
@@ -20,7 +20,7 @@ VST3 version.
 ## What was changed
 
 - `createEditor()` returns nothing in `module.wasm` (`SMARTELECTRONIX_HEADLESS`).
-- A guard before and after each plugin: samples that aren't finite numbers become 0, the others stay within ±100 (+40 dBFS). It
+- A guard before and after each plugin: samples that aren't finite numbers become 0, the others stay below ±100 (+40 dBFS). It
   resets the plugin when its output isn't finite.
 - A reset by the host does something: the originals have none, and delays, filters and held notes of before went on. Afterwards each
   plugin sounds like a new one with the same settings. Only Cyanide2's filters stay at their settings, a new one glides there.
