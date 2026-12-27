@@ -48,6 +48,7 @@ homepage = "https://github.com/bdejong/smartelectronix/tree/master/madshifta"
 title = "One Ping Only"
 description = "Synthesizer with a tuned ping on each key"
 homepage = "https://github.com/bdejong/smartelectronix/tree/master/onepingonly"
+check_state = "wclap/onepingonly-check.bin"
 component = [] # the kit's interface: no font of ours
 
 [bundle.smexoscope]
