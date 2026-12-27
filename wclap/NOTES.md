@@ -14,6 +14,9 @@ fit into MadShifta's faders. What the editors need beside parameters is in `fram
 the note that MadShifta plays, and the curve that is drawn in Cyanide2. Smexoscope starts with its dark skin, a page can't ask for the
 system's; a double click beside the controls changes it, as in the original.
 
+The factory programs of Cyanide2 (16) and SupaPhaser (64) are in the menu above the editor and in the parameter Program, as in JUCE's
+VST3 version.
+
 ## What was changed
 
 - `createEditor()` returns nothing in `module.wasm` (`SMARTELECTRONIX_HEADLESS`).
@@ -33,7 +36,6 @@ Beside these cases the sound is the same as the original's, bit for bit, in 616 
 
 ## What doesn't work, as in the original
 
-- Cyanide2 has 16 factory programs and SupaPhaser 64, and a WCLAP host can't list JUCE's programs. The first one is loaded.
 - Crazy Ivan is silent until something is turned up, or Randomise is used.
 - One Ping Only starts with other random pings each time, also their default values. With Feedback at 100% nothing ever decays.
 - MadShifta's delay times are those of 44.1 kHz, at higher rates they are shorter.

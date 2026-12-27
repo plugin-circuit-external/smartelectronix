@@ -76,6 +76,16 @@ note = "version 2.1.5, in place of the system's font"
 paths = ["wclap/fonts/LiberationSans-Regular.ttf", "wclap/fonts/LiberationSans-Bold.ttf"]
 notice = ["wclap/fonts/OFL-Liberation.txt"]
 
+# A bundle with components of its own only has those
+[[bundle.supatrigga.component]]
+name = "Liberation Sans"
+kind = "font"
+license = "OFL-1.1"
+url = "https://github.com/liberationfonts/liberation-fonts"
+note = "version 2.1.5, in place of the system's font"
+paths = ["wclap/fonts/LiberationSans-Regular.ttf", "wclap/fonts/LiberationSans-Bold.ttf"]
+notice = ["wclap/fonts/OFL-Liberation.txt"]
+
 [[bundle.supatrigga.component]]
 name = "Inter"
 kind = "font"

@@ -285,7 +285,7 @@ void SupaTriggaProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::M
     // If playback changed, recalculate position
     if (playbackChanged)
     {
-        positionInMeasure = static_cast<unsigned long>(std::floor(samplesInMeasureDouble - numSamplesToNextBar));
+        positionInMeasure = static_cast<unsigned long>(std::max(0.0, std::floor(samplesInMeasureDouble - numSamplesToNextBar)));
         if (positionInMeasure >= samplesInMeasure)
             positionInMeasure = samplesInMeasure - 1;
     }

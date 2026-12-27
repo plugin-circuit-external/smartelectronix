@@ -103,6 +103,9 @@ else()
     target_link_libraries(plugin_module PRIVATE plugin_processor)
     set_source_files_properties(module.cpp PROPERTIES COMPILE_DEFINITIONS
         "SMARTELECTRONIX_WIDTH=${WIDTH};SMARTELECTRONIX_HEIGHT=${HEIGHT};SMARTELECTRONIX_FOLDER=\"${CIRCUIT_FORGE_BUNDLE}\";SMARTELECTRONIX_DESCRIPTION=\"${DESCRIPTION}\";SMARTELECTRONIX_FEATURES=\"${FEATURE_STRINGS}\"")
+    if(CIRCUIT_FORGE_BUNDLE MATCHES "^(cyanide2|supaphaser)$") # the two with factory programs
+        target_compile_definitions(plugin_module PRIVATE JUCE_WEBCLAP_PROGRAMS=1)
+    endif()
     circuit_forge_module(plugin_module BUNDLE "${BUNDLE}")
     add_custom_command(TARGET plugin_module POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_LIST_DIR}/../LICENSE" "${BUNDLE}/LICENSE" VERBATIM)
