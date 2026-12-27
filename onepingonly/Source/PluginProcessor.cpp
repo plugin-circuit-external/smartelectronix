@@ -286,6 +286,12 @@ void OnePingOnlyProcessor::prepareToPlay(double sampleRate, int /*samplesPerBloc
     clearFilterStates();
 }
 
+void OnePingOnlyProcessor::reset()
+{
+    // Sound as after a new start, with the settings of now. Called in the audio thread
+    clearFilterStates();
+}
+
 void OnePingOnlyProcessor::releaseResources()
 {
     clearFilterStates();

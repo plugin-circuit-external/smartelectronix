@@ -126,20 +126,31 @@ struct GuardedPlugin final : SMARTELECTRONIX_PROCESSOR
     {
         guard (buffer, getTotalNumInputChannels());
         Base::processBlock (buffer, midi);
-        guard (buffer, getTotalNumOutputChannels());
+        if (guard (buffer, getTotalNumOutputChannels()))
+            reset(); // it would stay silent otherwise
     }
 
 private:
-    static void guard (juce::AudioBuffer<float>& buffer, int numChannels)
+    /** Returns whether a sample wasn't a finite number. */
+    static bool guard (juce::AudioBuffer<float>& buffer, int numChannels)
     {
+        auto notFinite = false;
+
         for (int channel = 0; channel < numChannels; ++channel)
         {
             auto* samples = buffer.getWritePointer (channel);
 
             for (int i = 0; i < buffer.getNumSamples(); ++i)
-                if (! (std::abs (samples[i]) <= 100.0f))
-                    samples[i] = std::isfinite (samples[i]) ? std::copysign (100.0f, samples[i]) : 0.0f;
+            {
+                if (std::abs (samples[i]) <= 100.0f)
+                    continue;
+
+                notFinite |= ! std::isfinite (samples[i]);
+                samples[i] = std::isfinite (samples[i]) ? std::copysign (100.0f, samples[i]) : 0.0f;
+            }
         }
+
+        return notFinite;
     }
 };
 } // namespace

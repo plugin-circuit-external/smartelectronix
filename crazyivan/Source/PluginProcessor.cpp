@@ -294,6 +294,18 @@ void CrazyIvanProcessor::prepareToPlay(double sampleRate, int /*samplesPerBlock*
     S2.suspend();
 }
 
+void CrazyIvanProcessor::reset()
+{
+    // Sound as after a new start, with the settings of now. Called in the audio thread
+    ivanOutput = 0.0f;
+    F.reset();
+    LP.suspend();
+    E.suspend();
+    Delay.reset();
+    S.reset();
+    S2.reset();
+}
+
 void CrazyIvanProcessor::releaseResources()
 {
     ivanOutput = 0.0f;

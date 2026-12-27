@@ -169,6 +169,19 @@ void Cyanide2Processor::prepareToPlay(double sampleRate, int /*samplesPerBlock*/
     }
 }
 
+void Cyanide2Processor::reset()
+{
+    // Sound as after a new start, with the settings of now. Called in the audio thread
+    for (auto* filter : { &F1L, &F1R, &F2L, &F2R })
+        filter->suspend();
+
+    for (int i = 0; i < 8; i++)
+    {
+        P1[i].suspend();
+        P2[i].suspend();
+    }
+}
+
 void Cyanide2Processor::releaseResources()
 {
 }

@@ -21,6 +21,13 @@ public:
         out = 0.f;
     }
 
+    void reset()
+    {
+        D.reset();
+        T.reset();
+        out = 0.f;
+    }
+
     CTriOsc T;
 
 private:

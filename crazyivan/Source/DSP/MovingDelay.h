@@ -48,6 +48,12 @@ public:
             buffer[i] = 0;
     }
 
+    void reset()
+    {
+        suspend();
+        index = max - 1; // the interpolation gets coarser with a higher index
+    }
+
     unsigned long max;
 
 private:

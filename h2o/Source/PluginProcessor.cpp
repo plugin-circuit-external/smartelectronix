@@ -121,6 +121,12 @@ void H2OProcessor::prepareToPlay(double sampleRate, int /*samplesPerBlock*/)
     compressor->Suspend();
 }
 
+void H2OProcessor::reset()
+{
+    // Sound as after a new start, with the settings of now. Called in the audio thread
+    compressor->Suspend();
+}
+
 void H2OProcessor::releaseResources()
 {
     compressor->Suspend();

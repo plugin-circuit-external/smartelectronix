@@ -139,6 +139,14 @@ void SupaPhaserProcessor::clearState()
     ENV1 = ENV2 = 0.f;
 }
 
+void SupaPhaserProcessor::reset()
+{
+    // Sound as after a new start, with the settings of now. Called in the audio thread
+    clearState();
+    Osc1.reset();
+    Osc2.reset();
+}
+
 void SupaPhaserProcessor::releaseResources()
 {
 }

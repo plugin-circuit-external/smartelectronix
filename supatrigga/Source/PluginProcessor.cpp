@@ -165,6 +165,25 @@ void SupaTriggaProcessor::prepareToPlay(double sampleRate, int /*samplesPerBlock
     randomize();
 }
 
+void SupaTriggaProcessor::reset()
+{
+    // Sound as after a new start, with the settings of now. Called in the audio thread
+    positionInMeasure = 0;
+    previousSliceIndex = 0xffffffff;
+    granularityMask = 0;
+    granularity = 0;
+    gain = 0.0f;
+    speed = 0.0f;
+    first = true;
+    instantReverse = instantSlow = instantRepeat = false;
+    wasPlaying = false;
+
+    std::fill_n(leftBuffer.get(), MAXSIZE, 0.0f);
+    std::fill_n(rightBuffer.get(), MAXSIZE, 0.0f);
+
+    randomize();
+}
+
 void SupaTriggaProcessor::releaseResources()
 {
 }

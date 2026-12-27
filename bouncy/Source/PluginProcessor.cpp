@@ -138,6 +138,13 @@ void BouncyProcessor::prepareToPlay(double sampleRate, int /*samplesPerBlock*/)
     isDirty = true;
 }
 
+void BouncyProcessor::reset()
+{
+    // Sound as after a new start, with the settings of now. Called in the audio thread
+    delayL->resume();
+    delayR->resume();
+}
+
 void BouncyProcessor::releaseResources()
 {
     delayL->resume();

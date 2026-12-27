@@ -289,6 +289,23 @@ void MadshiftaProcessor::clearBuffers()
     }
 }
 
+void MadshiftaProcessor::reset()
+{
+    // Sound as after a new start, with the settings of now. Called in the audio thread
+    clearBuffers();
+    p1 = 0;
+    p2 = (nBuffer >> 1) << 12;
+    inp = 0;
+
+    // Also in "Hold" mode the pitch is the fader's again
+    notecount = 0;
+    lastMidiNote.store(-1);
+    fTune = tuneParam->load();
+    fFine = fineParam->load();
+    recalcTune();
+    currentTuneDisplay.store(semitones);
+}
+
 void MadshiftaProcessor::releaseResources() {}
 
 bool MadshiftaProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const

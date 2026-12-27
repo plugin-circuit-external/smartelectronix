@@ -11,6 +11,7 @@ public:
     void SetParams(float min=-1,float max=1);
     float GetVal(float f);
     void suspend() { sample = 0.f; }
+    void reset() { sample = 0.f; slope = 1.f; }
     CTriOsc();
     virtual ~CTriOsc();
 
