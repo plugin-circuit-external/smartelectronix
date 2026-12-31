@@ -29,6 +29,7 @@ VST3 version.
 - SupaTrigga: a rising tempo while playing put the position behind the end of the measure, which could crash. So could a measure
   without a length.
 - One Ping Only: pings below about 4 Hz got louder without end at 88.2 kHz and above.
+- One Ping Only: a ping whose Dur went to 0 while it sounded rang for good. It ends there now.
 - SupaPhaser, MadShifta: start anew instead of staying silent when they reach infinity. SupaPhaser got there with Min Env above Max Env
   and an input above 0 dB.
 - MadShifta: a stop or "all notes off" ends the notes. Before, the pitch stayed and the Tune fader did nothing any more.

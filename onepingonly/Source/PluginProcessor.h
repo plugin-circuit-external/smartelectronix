@@ -119,6 +119,7 @@ private:
     float in_2[NUM_PINGS] = {};
     float out_1[NUM_PINGS] = {};
     float out_2[NUM_PINGS] = {};
+    bool wasClick[NUM_PINGS] = {}; // too short to ring, see processBlock()
 
     // Parameter values (raw 0-1)
     float fFreq[NUM_PINGS] = {};

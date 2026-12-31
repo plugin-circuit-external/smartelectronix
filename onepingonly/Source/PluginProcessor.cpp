@@ -333,6 +333,13 @@ void OnePingOnlyProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
         setFreq(i, fFreq[i]);
         setDuration(i, fDuration[i]);
+
+        // A filter of such a short ping doesn't decay any more (at 0 not at all): what still rings in it would stay for good
+        const bool isClick = beta[i] < -0.999f;
+        if (isClick && !wasClick[i])
+            in_1[i] = in_2[i] = out_1[i] = out_2[i] = 0.0f;
+        wasClick[i] = isClick;
+
         setAmp(i, fAmp[i]);
         setBalance(i, fBal[i]);
         setNoise(i, fNoise[i]);
